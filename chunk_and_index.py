@@ -22,3 +22,17 @@ sparse_vectors = list(sparse_model.embed(texts, batch_size=64))
 client = QdrantClient(path="./qdrant_db")
 if client.collection_exists(COLLECTION_NAME):
     client.delete_collection(COLLECTION_NAME)
+client.create_collection(
+    collection_name=COLLECTION_NAME,
+    vectors_config={
+        "dense": models.VectorParams(
+            size=dense_vectors.shape[1],
+            distance=models.Distance.COSINE,
+        )
+    },
+    sparse_vectors_config={
+        "sparse": models.SparseVectorParams(
+            modifier=models.Modifier.IDF
+        )
+    },
+)
