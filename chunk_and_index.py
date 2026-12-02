@@ -14,3 +14,11 @@ texts = [f"Video: {c['title']}\n{c['text']}" for c in chunks]
 #for semantic 
 dense_model = SentenceTransformer(EMBED_MODEL_NAME, device="cuda")
 dense_vectors = dense_model.encode(texts, batch_size=32, show_progress_bar=True, normalize_embeddings=True)
+
+#fo rkeywords
+sparse_model = SparseTextEmbedding(model_name="Qdrant/bm25")
+sparse_vectors = list(sparse_model.embed(texts, batch_size=64))
+
+client = QdrantClient(path="./qdrant_db")
+if client.collection_exists(COLLECTION_NAME):
+    client.delete_collection(COLLECTION_NAME)
