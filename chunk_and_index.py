@@ -36,3 +36,19 @@ client.create_collection(
         )
     },
 )
+# semantic + keyword vectors
+
+points = [
+    models.PointStruct(
+        id=str(uuid.uuid4()),
+        vector={
+            "dense": d_vec.tolist(),
+            "sparse": models.SparseVector(
+                indices=s_vec.indices.tolist(),
+                values=s_vec.values.tolist(),
+            ),
+        },
+        payload=chunk,
+    )
+    for chunk, d_vec, s_vec in zip(chunks, dense_vectors, sparse_vectors)
+]
