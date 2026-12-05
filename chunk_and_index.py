@@ -52,3 +52,8 @@ points = [
     )
     for chunk, d_vec, s_vec in zip(chunks, dense_vectors, sparse_vectors)
 ]
+
+for idx in range(0, len(points), 256):
+    client.upsert(collection_name=COLLECTION_NAME, points=points[idx:idx + 256], wait=True)
+
+print("Hybrid indexing complete")
