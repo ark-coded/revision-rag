@@ -23,11 +23,13 @@ def hybrid_search_and_rerank(question: str, prefetch_k: int = 25, top_k: int = 5
     # qdrant prefetch + reciprocal rank fusion (rrf)
 
     fused = qdrant.query_points(
-            collection_name=COLLECTION_NAME,
-            prefetch=[
-                models.Prefetch(query=q_dense, using="dense", limit=prefetch_k),
-                models.Prefetch(query=q_sparse, using="sparse", limit=prefetch_k),
-            ],
-            query=models.FusionQuery(fusion=models.Fusion.RRF),
-            limit=prefetch_k,
-        ).points
+        collection_name=COLLECTION_NAME,
+        prefetch=[
+            models.Prefetch(query=q_dense, using="dense", limit=prefetch_k),
+            models.Prefetch(query=q_sparse, using="sparse", limit=prefetch_k),
+        ],
+        query=models.FusionQuery(fusion=models.Fusion.RRF),
+        limit=prefetch_k,
+    ).points
+    if not fused:
+        return []
