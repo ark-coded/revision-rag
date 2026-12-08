@@ -33,3 +33,13 @@ def hybrid_search_and_rerank(question: str, prefetch_k: int = 25, top_k: int = 5
     ).points
     if not fused:
         return []
+    # reranking for fused candidates
+    pairs = [[question, f"Video: {hit.payload['title']}\n{hit.payload['text']}"] for hit in fused]
+    rerank_scores = reranker.predict(pairs)
+
+    reranked = sorted(
+        zip(fused, rerank_scores),
+        key=lambda x: float(x[1]),
+        reverse=True,
+    )
+    return reranked[:top_k]
