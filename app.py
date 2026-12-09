@@ -1,15 +1,33 @@
+import os
+import gradio as gr
+from dotenv import load_dotenv
+from groq import Groq
 from fastembed import SparseTextEmbedding
 from sentence_transformers import SentenceTransformer, CrossEncoder
 from qdrant_client import QdrantClient, models
 
+from a import DENSE_MODEL_NAME
+
 COLLECTION_NAME = "youtube_playlist_hybrid"
 
-dense_model = SentenceTransformer("BAAI/bge-m3", device="cpu")
-sparse_model = SparseTextEmbedding(model_name="Qdrant/bm25")
+DENSE_MODEL_NAME = "BAAI/bge-m3"
+SPARSE_MODEL_NAME = "Qdrant/bm25"
+RERANK_MODEL_NAME = "BAAI/bge-reranker-v2-m3"
+LLM_MODEL_NAME = "openai/gpt-oss-120b"
 
 # "BAAI/bge-reranker-v2-m3" for Hinglish & "cross-encoder/ms-marco-MiniLM-L-6-v2" - fast english
-reranker = CrossEncoder("BAAI/bge-reranker-v2-m3", device="cuda")
+dense_model = SentenceTransformer(DENSE_MODEL_NAME, device="cpu") #keeping the gpu free for reranker
+sparse_model = SparseTextEmbedding(model_name=SPARSE_MODEL_NAME)
+reranker = CrossEncoder(RERANK_MODEL_NAME, device="cuda")
+
+groq_client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 qdrant = QdrantClient(path="./qdrant_db")
+
+def format_ts(seconds: int) -> str:
+    seconds = max(0, int(seconds))
+    m, s = divmod(seconds, 60)
+    h, m = divmod(m, 60)
+    return f"{h:02d}:{m:02d}:{s:02d}" if h else f"{m:02d}:{s:02d}"
 
 def hybrid_search_and_rerank(question: str, prefetch_k: int = 25, top_k: int = 5):
     # encode both dense and sparse
@@ -43,3 +61,11 @@ def hybrid_search_and_rerank(question: str, prefetch_k: int = 25, top_k: int = 5
         reverse=True,
     )
     return reranked[:top_k]
+
+def ask_playlist(question: str):
+    if not question or not question.strip():
+        return "Please enter a question.", ""
+
+    top_hits = hybrid_search_and_rerank(question.strip(), prefetch_k=25, top_k=5)
+    if not top_hits:
+        return "No matching segments found in the playlist.", ""
