@@ -69,3 +69,16 @@ def ask_playlist(question: str):
     top_hits = hybrid_search_and_rerank(question.strip(), prefetch_k=25, top_k=5)
     if not top_hits:
         return "No matching segments found in the playlist.", ""
+    context_blocks = []
+    sources_md = ["### Matching Video Timestamps"]
+
+    for rank, (hit, rerank_score) in enumerate(top_hits, 1):
+        p = hit.payload
+        ts_str = format_ts(p["start"])
+        context_blocks.append(
+            f"[{rank}] Video: {p['title']} | Timestamp: {ts_str} | URL: {p['youtube_url']}\n"
+            f"Transcript: {p['text']}"
+        )
+        sources_md.append(
+            f"{rank}. **[{p['title']} — {ts_str}]({p['youtube_url']})** (rerank: {float(rerank_score):.2f})"
+        )
