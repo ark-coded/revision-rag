@@ -82,3 +82,12 @@ def ask_playlist(question: str):
         sources_md.append(
             f"{rank}. **[{p['title']} — {ts_str}]({p['youtube_url']})** (rerank: {float(rerank_score):.2f})"
         )
+    system_prompt = (
+        "You are a helpful DSA and lecture revision assistant. Answer the user's question strictly using "
+        "the provided YouTube transcript excerpts. Always cite the exact video title and timestamp. "
+        "If the topic is not covered in the excerpts, clearly state that it is not covered in the playlist."
+    )
+    user_prompt = (
+        f"Question: {question.strip()}\n\n"
+        f"Transcript Excerpts:\n" + "\n\n".join(context_blocks)
+    )
