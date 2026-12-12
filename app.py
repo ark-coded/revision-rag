@@ -91,3 +91,13 @@ def ask_playlist(question: str):
         f"Question: {question.strip()}\n\n"
         f"Transcript Excerpts:\n" + "\n\n".join(context_blocks)
     )
+
+    chat = groq_client.chat.completions.create(
+        model=LLM_MODEL_NAME,
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
+        temperature=0.2,
+    )
+    answer = chat.choices[0].message.content
