@@ -101,3 +101,16 @@ def ask_playlist(question: str):
         temperature=0.2,
     )
     answer = chat.choices[0].message.content
+    top = top_hits[0][0].payload
+    embed_html = f"""
+    <div style="margin-top: 12px;">
+        <p><strong>Top Match:</strong> {top['title']} (starts at {format_ts(top['start'])})</p>
+        <iframe width="100%" height="400"
+        src="https://www.youtube.com/embed/{top['video_id']}?start={int(top['start'])}"
+        frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen>
+        </iframe>
+    </div>
+    """
+    return f"{answer}\n\n---\n" + "\n".join(sources_md), embed_html
