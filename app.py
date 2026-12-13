@@ -114,3 +114,19 @@ def ask_playlist(question: str):
     </div>
     """
     return f"{answer}\n\n---\n" + "\n".join(sources_md), embed_html
+with gr.Blocks(title="YouTube Playlist Hybrid RAG") as demo:
+    gr.Markdown("# YouTube Playlist Revision RAG (Hybrid + Re-ranked)")
+    query_box = gr.Textbox(
+        label="Ask a question (English or Hinglish)",
+        placeholder="e.g., Ransom Note, Kadane's algorithm, or variable size sliding window",
+    )
+    ask_btn = gr.Button("Search & Answer", variant="primary")
+    answer_out = gr.Markdown()
+    video_out = gr.HTML()
+
+    ask_btn.click(fn=ask_playlist, inputs=query_box, outputs=[answer_out, video_out])
+    query_box.submit(fn=ask_playlist, inputs=query_box, outputs=[answer_out, video_out])
+
+
+if __name__ == "__main__":
+    demo.launch()
