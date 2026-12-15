@@ -6,7 +6,6 @@ from fastembed import SparseTextEmbedding
 from sentence_transformers import SentenceTransformer, CrossEncoder
 from qdrant_client import QdrantClient, models
 
-from a import DENSE_MODEL_NAME
 
 COLLECTION_NAME = "youtube_playlist_hybrid"
 
