@@ -1,3 +1,4 @@
+from json import load
 import os
 import gradio as gr
 from dotenv import load_dotenv
@@ -6,6 +7,7 @@ from fastembed import SparseTextEmbedding
 from sentence_transformers import SentenceTransformer, CrossEncoder
 from qdrant_client import QdrantClient, models
 
+load_dotenv()
 
 COLLECTION_NAME = "youtube_playlist_hybrid"
 
@@ -117,7 +119,7 @@ with gr.Blocks(title="YouTube Playlist Hybrid RAG") as demo:
     gr.Markdown("# YouTube Playlist Revision RAG (Hybrid + Re-ranked)")
     query_box = gr.Textbox(
         label="Ask a question (English or Hinglish)",
-        placeholder="e.g., Ransom Note, Kadane's algorithm, or variable size sliding window",
+        placeholder="e.g : What is RAG ?, qdrant db usage, what are guardrails in LLMs ?, etc.",
     )
     ask_btn = gr.Button("Search & Answer", variant="primary")
     answer_out = gr.Markdown()
