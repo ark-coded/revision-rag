@@ -10,7 +10,7 @@ from qdrant_client import QdrantClient, models
 load_dotenv()
 
 COLLECTION_NAME = "youtube_playlist_hybrid"
-
+ # as of 2026 dec, all models are working, so if you face model related issues, please check the model names and update them accordingly.
 DENSE_MODEL_NAME = "BAAI/bge-m3"
 SPARSE_MODEL_NAME = "Qdrant/bm25"
 RERANK_MODEL_NAME = "BAAI/bge-reranker-v2-m3"
