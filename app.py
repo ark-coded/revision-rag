@@ -63,11 +63,11 @@ def hybrid_search_and_rerank(question: str, prefetch_k: int = 25, top_k: int = 5
     )
     return reranked[:top_k]
 
-def ask_playlist(question: str):
+def ask_playlist(question: str, top_k: int = 5):
     if not question or not question.strip():
         return "Please enter a question.", ""
 
-    top_hits = hybrid_search_and_rerank(question.strip(), prefetch_k=25, top_k=5)
+    top_hits = hybrid_search_and_rerank(question.strip(), prefetch_k=max(25, top_k * 5), top_k=int(top_k))
     if not top_hits:
         return "No matching segments found in the playlist.", ""
     context_blocks = []
@@ -121,12 +121,19 @@ with gr.Blocks(title="YouTube Playlist Hybrid RAG") as demo:
         label="Ask a question (English or Hinglish)",
         placeholder="e.g : What is RAG ?, qdrant db usage, what are guardrails in LLMs ?, etc.",
     )
+    top_k_slider = gr.Slider(
+        minimum=1,
+        maximum=10,
+        value=5,
+        step=1,
+        label="Number of Sources (Top K)",
+    )
     ask_btn = gr.Button("Search & Answer", variant="primary")
     answer_out = gr.Markdown()
     video_out = gr.HTML()
 
-    ask_btn.click(fn=ask_playlist, inputs=query_box, outputs=[answer_out, video_out])
-    query_box.submit(fn=ask_playlist, inputs=query_box, outputs=[answer_out, video_out])
+    ask_btn.click(fn=ask_playlist, inputs=[query_box, top_k_slider], outputs=[answer_out, video_out])
+    query_box.submit(fn=ask_playlist, inputs=[query_box, top_k_slider], outputs=[answer_out, video_out])
 
 
 if __name__ == "__main__":
