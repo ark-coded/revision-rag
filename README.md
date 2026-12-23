@@ -8,6 +8,7 @@ Hey! This is a project I built to turn any YouTube playlist (like a lecture seri
 
 - `download_playlist.py` - Grabs the audio from your target YouTube playlist.
 - `transcribe.py` - Transcribes the audio locally using `faster-whisper`.
+- `make.py` - Chunks the transcribed segments.
 - `chunk_and_index.py` - Chunks up the transcripts and pushes them into a local Qdrant database using dense + sparse embeddings.
 - `app.py` - The Gradio web interface where you actually ask questions and see the video embed pop up at the right timestamp.
 
@@ -63,11 +64,15 @@ Just follow these steps in order:
    ```bash
    python transcribe.py
    ```
-3. **Build the search index:**
+3. **Chunk the transcripts:**
+   ```bash
+   python make.py
+   ```
+4. **Build the search index:**
    ```bash
    python chunk_and_index.py
    ```
-4. **Fire up the web UI:**
+5. **Fire up the web UI:**
    ```bash
    python app.py
    ```
